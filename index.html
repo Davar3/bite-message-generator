@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bite - دروستکەری نامە</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #091d3e;
+            --navy-600: #18355f;
+            --teal: #32cfab;
+            --teal-600: #0a8f6f;
+            --teal-wash: #eef7f4;
+            --ink: #191919;
+            --slate: #565872;
+            --line: #e6ebf5;
+            --bg: #f4f6fb;
+        }
+
+        body {
+            font-family: 'Rubik', 'Vazirmatn', system-ui, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--ink);
+            font-weight: 400;
+        }
+
+        html[dir="rtl"] body { font-family: 'Vazirmatn', 'Rubik', system-ui, sans-serif; }
+
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(9, 29, 62, 0.10);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #091d3e 0%, #18355f 100%);
+            color: #ffffff;
+            padding: 32px 20px 26px;
+            text-align: center;
+        }
+
+        .header .logo {
+            width: 150px;
+            height: auto;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 15px;
+        }
+
+        .form-container { padding: 28px 22px; }
+
+        .form-group { margin-bottom: 22px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--navy);
+            font-size: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid var(--line);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            font-family: inherit;
+            font-weight: 400;
+            background-color: #ffffff;
+            color: var(--ink);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(50, 207, 171, 0.18);
+        }
+
+        .dynamic-fields { display: none; }
+
+        .copy-button {
+            background: var(--teal);
+            color: var(--navy);
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .copy-button:hover {
+            background: var(--teal-600);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(10, 143, 111, 0.25);
+        }
+
+        .copy-button:active { transform: translateY(0); }
+
+        .copy-button:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(50, 207, 171, 0.4);
+        }
+
+        .success-message {
+            background: var(--teal-wash);
+            color: var(--teal-600);
+            border: 1px solid rgba(50, 207, 171, 0.35);
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .preview-label {
+            margin-top: 22px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--slate);
+            font-size: 13px;
+            display: none;
+        }
+
+        .preview {
+            display: none;
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 14.5px;
+            line-height: 1.75;
+            color: var(--ink);
+            text-align: start;
+        }
+
+        .language-toggle {
+            position: fixed;
+            top: 16px;
+            inset-inline-end: 16px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 999px;
+            padding: 4px;
+            box-shadow: 0 4px 15px rgba(9, 29, 62, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .language-toggle button {
+            background: none;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Vazirmatn', 'Rubik', system-ui, sans-serif;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: var(--slate);
+        }
+
+        .language-toggle button.active {
+            background: var(--navy);
+            color: #ffffff;
+        }
+
+        .language-toggle button:hover:not(.active) {
+            background: var(--teal-wash);
+            color: var(--teal-600);
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; padding-top: 64px; }
+            .container { border-radius: 14px; }
+            .header { padding: 24px 15px 20px; }
+            .header .logo { width: 120px; }
+            .header h1 { font-size: 20px; }
+            .form-container { padding: 20px 15px; }
+            .copy-button { padding: 13px 25px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="language-toggle" role="group" aria-label="Language">
+        <button onclick="changeLanguage('ku')" class="active" id="ku-btn">کوردی</button>
+        <button onclick="changeLanguage('ar')" id="ar-btn">عربي</button>
+        <button onclick="changeLanguage('en')" id="en-btn">English</button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <!-- Bite for Dentistry - white logo (inline SVG) -->
+            <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="200 330 1100 830" role="img" aria-label="Bite for Dentistry">
+            <title>Bite for Dentistry</title>
+            <g transform="translate(0.000000,1524.000000) scale(0.100000,-0.100000)" fill="#ffffff" stroke="none">
+            <path d="M2438 11513 c-51 -14 12 -61 165 -122 15 -6 27 -15 27 -21 0 -5 13 -16 29 -24 16 -9 42 -28 59 -43 16 -15 51 -44 76 -63 66 -49 220 -209 255 -266 17 -25 39 -53 49 -60 11 -7 23 -26 26 -40 4 -15 18 -41 31 -58 13 -17 27 -44 31 -61 4 -16 18 -43 31 -58 14 -17 23 -42 23 -61 0 -21 10 -46 29 -69 22 -29 29 -50 34 -106 5 -46 16 -87 34 -122 l28 -53 -1 -281 c-1 -277 -1 -281 -26 -340 -14 -33 -29 -88 -33 -122 -4 -36 -15 -73 -25 -86 -10 -13 -25 -49 -33 -80 -8 -31 -27 -71 -41 -88 -14 -17 -26 -41 -26 -53 0 -13 -12 -39 -27 -59 -26 -33 -44 -60 -83 -126 -15 -24 -60 -74 -169 -186 -22 -22 -72 -69 -111 -105 -40 -36 -85 -77 -102 -92 -16 -16 -40 -28 -53 -28 -15 0 -36 -12 -52 -30 -14 -16 -33 -30 -42 -30 -8 0 -33 -12 -54 -27 -23 -16 -59 -30 -86 -33 -40 -4 -46 -8 -46 -29 0 -20 7 -26 45 -35 25 -7 56 -22 68 -34 13 -13 34 -22 52 -22 21 0 38 -9 57 -30 14 -16 34 -30 44 -30 16 0 42 -18 137 -97 42 -35 228 -220 265 -265 15 -18 47 -63 70 -99 24 -36 53 -78 65 -93 12 -16 22 -36 22 -46 0 -9 11 -33 25 -53 13 -20 29 -56 35 -79 6 -24 22 -59 35 -78 14 -22 26 -58 30 -95 4 -33 19 -87 33 -120 25 -59 25 -63 26 -340 l1 -280 -27 -55 c-18 -35 -31 -83 -37 -133 -6 -48 -16 -86 -26 -97 -9 -10 -21 -38 -26 -62 -6 -24 -21 -59 -33 -78 -13 -19 -29 -52 -36 -72 -6 -21 -16 -40 -21 -44 -5 -3 -19 -24 -30 -47 -12 -23 -28 -46 -35 -50 -8 -4 -21 -22 -30 -40 -9 -18 -29 -47 -43 -64 -45 -56 -230 -242 -252 -254 -12 -6 -48 -32 -81 -57 -33 -26 -67 -51 -76 -57 -10 -5 -33 -19 -52 -31 -19 -12 -52 -25 -72 -28 -44 -8 -66 -37 -43 -56 11 -9 206 -12 841 -11 860 2 930 5 1026 46 20 8 62 18 92 21 35 4 68 16 88 30 17 13 39 24 47 24 9 0 30 8 46 18 17 11 53 27 82 36 28 9 57 24 64 32 7 9 29 24 48 35 38 21 75 46 151 101 58 43 265 250 308 308 55 76 80 113 101 151 11 19 26 41 35 48 8 7 20 29 27 49 7 20 21 49 31 63 11 14 24 45 29 68 5 23 18 54 29 69 11 15 24 56 29 94 5 37 12 72 16 78 3 6 15 41 25 79 38 136 36 622 -3 697 -8 16 -22 63 -30 104 -9 41 -27 100 -41 130 -14 30 -26 63 -26 72 0 9 -11 29 -24 45 -13 16 -29 47 -35 69 -6 23 -20 49 -30 58 -11 10 -23 30 -26 45 -5 25 -51 93 -98 146 -9 11 -48 56 -85 100 -38 44 -99 106 -135 138 -70 61 -83 91 -45 103 42 13 262 255 302 332 9 18 21 32 27 32 5 0 19 20 30 45 11 24 24 47 28 50 5 3 17 27 27 53 9 26 25 56 35 67 10 11 23 41 28 67 6 26 22 63 35 83 17 24 27 56 31 103 4 37 16 87 27 112 55 123 43 650 -18 795 -8 19 -14 47 -14 62 0 15 -14 55 -30 88 -16 33 -30 67 -30 75 0 9 -11 31 -23 50 -13 19 -29 50 -35 68 -6 18 -20 46 -32 61 -11 16 -20 34 -20 41 0 7 -12 24 -28 38 -15 15 -45 56 -66 92 -41 67 -261 298 -321 335 -17 11 -47 29 -65 40 -18 11 -46 32 -62 48 -16 15 -37 27 -48 27 -10 0 -32 11 -48 25 -17 14 -49 32 -73 40 -24 9 -51 23 -61 31 -9 9 -38 20 -63 25 -25 5 -69 20 -98 34 -30 14 -62 25 -73 25 -10 0 -62 12 -114 27 l-95 27 -840 2 c-462 1 -848 0 -857 -3z"/>
+            <path d="M7982 9758 c-9 -9 -12 -114 -12 -409 0 -371 -1 -398 -18 -420 -18 -22 -24 -22 -190 -22 -94 0 -176 -4 -184 -8 -10 -6 -14 -66 -18 -261 -3 -139 -2 -263 2 -275 7 -21 12 -21 187 -25 157 -3 183 -5 198 -21 17 -17 18 -80 23 -1115 5 -988 7 -1101 22 -1142 10 -25 27 -72 38 -105 12 -33 30 -69 40 -80 9 -11 23 -36 29 -55 6 -20 33 -58 59 -85 56 -60 180 -155 201 -155 8 0 31 -11 51 -25 19 -14 58 -29 85 -34 28 -5 73 -20 100 -33 49 -23 55 -23 473 -26 318 -3 427 -1 438 8 12 10 14 60 14 291 l0 279 -22 4 c-13 3 -149 7 -303 8 l-280 3 -65 32 c-43 21 -79 49 -104 79 -37 44 -40 52 -47 133 -4 47 -8 517 -8 1044 -1 944 -1 957 19 977 19 19 33 20 403 20 285 0 386 3 395 12 9 9 12 80 12 259 0 228 -1 249 -19 270 l-19 24 -379 2 c-208 1 -381 2 -384 3 -24 1 -29 71 -29 440 0 340 -2 391 -16 404 -13 14 -59 16 -348 16 -245 0 -335 -3 -344 -12z"/>
+            <path d="M11200 8954 c-30 -7 -98 -13 -150 -13 -84 -1 -102 -4 -155 -31 -34 -17 -76 -30 -97 -30 -28 0 -45 -8 -68 -30 -20 -20 -41 -30 -60 -30 -19 0 -40 -10 -60 -30 -20 -19 -41 -30 -60 -30 -18 0 -35 -9 -47 -24 -10 -13 -32 -31 -48 -40 -132 -75 -247 -189 -362 -359 -12 -18 -31 -41 -42 -53 -11 -11 -27 -37 -36 -57 -8 -19 -19 -38 -24 -41 -5 -4 -17 -28 -27 -54 -9 -26 -25 -56 -35 -67 -10 -11 -23 -42 -30 -70 -6 -27 -23 -71 -35 -97 -13 -26 -28 -76 -33 -110 -5 -35 -18 -83 -29 -108 -22 -48 -43 -286 -44 -480 0 -162 27 -410 50 -461 12 -25 25 -80 30 -121 7 -50 17 -86 31 -104 11 -16 25 -51 30 -78 5 -26 18 -60 28 -75 11 -14 25 -42 32 -61 6 -19 22 -51 35 -70 13 -19 41 -62 62 -95 87 -134 266 -303 396 -374 20 -12 40 -26 43 -32 4 -6 26 -19 50 -29 24 -10 46 -23 49 -29 4 -6 39 -20 78 -32 40 -11 81 -27 93 -35 11 -7 57 -21 100 -30 44 -9 94 -24 110 -32 26 -14 77 -17 375 -17 l345 0 60 26 c33 15 86 29 119 33 34 4 76 17 100 31 24 14 52 25 63 25 11 0 37 14 58 30 21 17 46 30 55 30 9 0 34 14 55 30 21 17 41 30 45 30 19 0 130 93 227 190 110 110 168 183 185 232 6 18 21 43 34 56 12 12 25 35 29 50 3 15 15 37 26 48 13 14 24 46 30 89 6 48 17 76 34 97 28 33 32 69 10 91 -22 23 -592 22 -648 0 -41 -17 -57 -38 -57 -78 0 -15 -11 -36 -26 -50 -14 -13 -30 -40 -36 -61 -5 -21 -22 -50 -37 -64 -14 -15 -43 -46 -64 -69 -21 -22 -51 -48 -66 -55 -15 -8 -33 -21 -40 -30 -7 -8 -29 -20 -49 -27 -20 -6 -53 -22 -72 -35 -28 -18 -55 -25 -115 -30 -44 -3 -107 -12 -140 -19 -63 -15 -116 -14 -255 4 -146 18 -190 28 -209 45 -10 9 -34 21 -54 27 -19 5 -52 23 -72 39 -21 17 -43 30 -49 30 -6 0 -54 45 -108 101 -73 76 -99 110 -104 136 -4 19 -20 48 -35 64 -21 22 -29 39 -29 66 0 24 -10 51 -27 76 -25 36 -28 50 -35 176 -7 136 0 191 26 191 6 0 536 0 1178 0 l1167 0 16 22 c12 19 15 59 15 230 0 186 -2 217 -24 305 -14 54 -28 124 -32 156 -4 34 -16 71 -29 91 -12 18 -25 53 -29 77 -4 25 -20 65 -36 89 -17 25 -30 57 -30 71 0 14 -13 43 -30 64 -16 21 -30 43 -30 50 0 6 -13 29 -30 51 -16 21 -30 44 -30 51 0 6 -11 20 -24 30 -13 10 -31 34 -41 52 -21 42 -201 223 -242 245 -17 8 -44 28 -61 43 -70 66 -94 83 -117 83 -15 0 -35 12 -50 29 -16 17 -40 31 -61 34 -19 3 -48 17 -65 31 -18 15 -43 26 -61 26 -16 0 -60 14 -98 30 -57 25 -81 30 -148 30 -44 0 -104 5 -133 11 -76 16 -234 17 -299 3z m355 -584 c33 -16 72 -30 86 -30 14 0 43 -13 64 -30 21 -16 46 -30 55 -30 14 0 111 -83 165 -141 6 -6 22 -23 36 -37 14 -15 31 -42 37 -60 6 -19 23 -47 37 -64 14 -16 25 -40 25 -52 0 -13 12 -41 26 -62 19 -28 29 -59 34 -106 5 -39 16 -81 29 -101 22 -36 29 -111 11 -122 -5 -3 -377 -6 -826 -6 -657 0 -819 3 -826 13 -4 7 -8 63 -8 123 0 100 2 114 24 146 13 19 30 55 36 79 7 24 21 56 32 70 31 41 66 93 87 130 21 38 99 114 147 142 16 10 49 31 74 48 60 40 104 60 133 60 13 0 40 11 60 24 48 33 51 34 237 35 164 1 165 1 225 -29z"/>
+            <path d="M6373 8903 c-56 -10 -53 98 -53 -1735 0 -1658 0 -1687 19 -1698 29 -15 663 -14 679 2 9 9 12 402 12 1705 0 1650 0 1693 -19 1712 -18 18 -37 19 -318 18 -164 0 -308 -2 -320 -4z"/>
+            </g>
+            <g transform="translate(0.000000,1524.000000) scale(0.100000,-0.100000)" fill="#32cfab" stroke="none">
+            <path d="M6625 10271 c-11 -5 -41 -10 -66 -10 -36 -1 -55 -8 -84 -31 -21 -16 -44 -30 -51 -30 -26 0 -111 -94 -122 -134 -6 -21 -21 -50 -34 -63 -22 -23 -23 -34 -26 -177 -3 -149 -3 -153 21 -182 13 -16 28 -40 32 -54 9 -32 134 -154 183 -179 62 -32 121 -43 220 -42 78 1 102 5 146 26 29 14 60 25 69 25 28 0 158 137 169 178 6 20 21 50 34 65 23 27 24 36 24 156 0 114 -2 131 -21 154 -11 15 -27 46 -35 71 -11 31 -34 61 -79 102 -102 95 -123 108 -189 116 -117 15 -171 18 -191 9z"/>
+            <path d="M6515 4830 c-21 -16 -44 -30 -51 -30 -29 0 -44 -31 -44 -91 0 -61 -21 -99 -55 -99 -8 0 -19 -9 -25 -21 -10 -17 -6 -25 32 -60 l43 -39 1 -225 c1 -165 5 -229 14 -240 17 -20 53 -19 73 3 15 16 17 48 17 241 l0 222 26 25 c17 18 32 24 46 21 28 -8 58 9 58 33 0 23 -36 50 -68 50 -13 0 -32 5 -43 10 -39 21 -14 93 37 110 58 20 86 88 45 110 -33 17 -67 11 -106 -20z"/>
+            <path d="M10722 4827 c-48 -50 -42 -82 20 -106 22 -8 31 -6 52 10 30 23 33 56 11 99 -20 39 -44 38 -83 -3z"/>
+            <path d="M8650 4790 c-6 -11 -10 -63 -9 -116 2 -117 -9 -137 -61 -107 -91 52 -94 53 -180 53 l-85 0 -78 -72 c-63 -60 -77 -79 -78 -103 0 -16 -6 -59 -13 -93 -9 -40 -11 -76 -6 -95 5 -18 11 -49 15 -71 5 -28 21 -54 58 -93 62 -66 68 -69 152 -87 90 -19 176 0 215 45 29 36 52 32 70 -12 11 -25 18 -29 51 -29 28 0 41 5 49 19 6 13 10 151 10 381 0 230 -4 368 -10 381 -15 27 -85 27 -100 -1z m-143 -278 c22 -9 61 -36 86 -58 l47 -42 0 -101 0 -101 -55 -54 c-31 -30 -72 -60 -92 -67 -82 -27 -173 17 -230 112 -44 73 -44 122 1 215 29 61 40 74 77 92 54 26 114 28 166 4z"/>
+            <path d="M10330 4731 c-5 -11 -10 -35 -10 -55 0 -27 -6 -39 -30 -56 -16 -12 -30 -27 -30 -34 0 -7 14 -30 30 -51 l30 -38 0 -187 0 -187 39 -50 c35 -43 47 -51 96 -62 72 -16 125 -2 125 34 0 29 -26 45 -74 45 -63 0 -66 9 -66 225 0 223 1 225 80 225 40 0 51 4 61 21 17 32 -10 53 -79 59 l-57 5 -5 50 c-7 66 -14 75 -60 75 -29 0 -42 -5 -50 -19z"/>
+            <path d="M11592 4738 c-7 -7 -12 -32 -12 -55 0 -38 -4 -46 -30 -61 -43 -25 -44 -40 -5 -83 l35 -39 0 -184 c0 -102 4 -195 10 -208 5 -13 22 -38 37 -56 23 -26 39 -34 88 -43 76 -13 115 -1 115 35 0 29 -25 46 -67 46 -64 1 -73 30 -73 241 0 158 1 170 21 190 15 15 29 20 49 16 54 -11 95 49 51 73 -11 5 -37 10 -58 10 -50 0 -63 14 -63 65 0 49 -13 65 -55 65 -17 0 -36 -5 -43 -12z"/>
+            <path d="M6910 4607 c-68 -36 -112 -74 -150 -130 l-41 -62 3 -110 c3 -105 4 -112 36 -161 52 -80 109 -122 192 -140 64 -15 76 -15 141 0 85 19 153 71 202 155 30 53 32 61 31 156 -1 99 -1 101 -41 165 -38 61 -49 71 -143 121 -42 23 -190 27 -230 6z m194 -97 c102 -46 131 -115 108 -253 -15 -83 -22 -95 -84 -137 -41 -29 -57 -33 -108 -33 -51 0 -67 4 -110 34 -27 18 -55 47 -62 63 -7 17 -12 75 -13 132 l0 103 35 36 c39 41 114 84 146 85 12 0 51 -14 88 -30z"/>
+            <path d="M7476 4607 c-17 -12 -18 -33 -17 -288 2 -296 5 -309 57 -309 43 0 51 28 46 169 -9 239 11 295 113 321 45 11 63 21 74 41 13 24 13 29 -2 53 -24 36 -67 35 -107 -4 -17 -16 -36 -30 -43 -30 -8 0 -26 14 -42 30 -31 33 -52 37 -79 17z"/>
+            <path d="M9045 4594 c-84 -44 -92 -51 -126 -111 -33 -56 -33 -61 -34 -173 0 -108 2 -118 28 -161 45 -75 114 -127 196 -145 65 -15 77 -15 145 0 71 16 77 20 135 82 34 36 61 69 61 74 0 17 -42 32 -74 26 -18 -4 -51 -26 -78 -53 -44 -43 -52 -47 -105 -51 -54 -3 -62 -1 -120 36 -81 53 -102 92 -67 126 13 14 48 16 222 16 249 0 258 3 248 81 -4 26 -22 81 -40 121 -29 64 -41 78 -92 113 -57 39 -62 40 -154 43 -87 3 -99 1 -145 -24z m203 -78 c89 -46 134 -110 100 -144 -8 -8 -60 -12 -168 -12 -167 0 -180 4 -180 50 0 40 26 68 93 99 77 36 96 37 155 7z"/>
+            <path d="M9616 4604 c-14 -13 -16 -54 -16 -293 0 -202 3 -280 12 -289 16 -16 63 -15 76 1 6 7 12 90 15 197 2 102 9 201 15 220 9 26 24 42 62 63 63 34 115 35 180 2 66 -33 72 -57 77 -280 5 -193 11 -215 58 -215 44 0 46 15 43 247 l-3 218 -30 38 c-16 20 -48 52 -70 70 -37 30 -46 32 -131 35 -85 4 -92 2 -121 -22 -38 -32 -41 -32 -83 -1 -39 29 -62 31 -84 9z"/>
+            <path d="M10718 4609 c-16 -9 -18 -34 -18 -288 0 -257 1 -279 18 -294 10 -10 28 -17 39 -17 45 0 47 15 45 308 -1 151 -5 279 -9 283 -15 14 -58 19 -75 8z"/>
+            <path d="M11028 4573 c-33 -34 -50 -62 -59 -95 -10 -43 -9 -52 12 -95 22 -43 31 -50 109 -84 47 -21 102 -40 122 -44 51 -8 98 -49 98 -85 0 -43 -37 -80 -86 -87 -58 -8 -107 11 -149 58 -83 92 -152 59 -92 -45 30 -54 61 -73 140 -90 57 -12 77 -12 135 0 37 8 78 22 92 32 38 27 60 80 60 141 0 50 -3 56 -42 92 -40 36 -63 47 -212 98 -48 17 -96 59 -96 85 0 23 38 63 76 81 34 16 39 16 80 0 27 -10 57 -32 76 -56 36 -44 59 -55 88 -39 37 20 26 63 -30 122 l-51 53 -112 3 -112 3 -47 -48z"/>
+            <path d="M11976 4607 c-16 -11 -17 -37 -16 -287 0 -238 3 -276 17 -292 18 -21 53 -24 71 -6 8 8 12 67 12 200 l0 188 41 45 c29 32 49 45 68 45 42 0 71 26 71 64 0 40 -15 56 -54 56 -23 0 -39 -9 -63 -37 l-33 -38 -32 38 c-35 39 -53 45 -82 24z"/>
+            <path d="M12317 4613 c-13 -12 -7 -50 12 -74 10 -14 26 -47 34 -75 8 -27 24 -65 36 -84 11 -19 21 -48 21 -64 0 -16 13 -52 29 -80 16 -28 31 -66 35 -84 3 -19 17 -47 31 -64 34 -40 33 -90 -5 -170 -16 -34 -30 -72 -30 -84 0 -11 -11 -31 -25 -44 -38 -36 -30 -64 18 -68 41 -3 77 18 77 45 0 8 11 33 24 56 13 23 27 56 31 74 3 18 15 43 26 57 11 14 24 50 29 81 6 34 19 67 33 85 14 16 28 46 31 67 4 21 18 54 31 73 12 19 26 55 29 80 4 25 18 62 32 83 13 20 27 52 31 70 3 17 14 42 25 54 11 12 18 31 16 45 -2 18 -10 24 -36 26 -40 4 -68 -17 -77 -59 -4 -15 -15 -39 -26 -53 -11 -13 -23 -45 -28 -69 -4 -25 -17 -57 -28 -71 -12 -14 -24 -47 -28 -73 -10 -71 -30 -113 -54 -113 -28 0 -58 43 -70 101 -6 28 -22 70 -36 93 -14 24 -25 57 -25 74 0 19 -9 41 -25 58 -14 15 -28 39 -32 53 -9 40 -33 61 -68 61 -17 0 -35 -3 -38 -7z"/>
+            </g>
+            </svg>
+            <h1 id="header-title"></h1>
+            <p id="header-subtitle"></p>
+        </div>
+
+        <div class="form-container">
+            <form id="messageForm">
+                <div class="form-group">
+                    <label for="messageType" id="message-type-label"></label>
+                    <select id="messageType" required></select>
+                </div>
+
+                <div class="dynamic-fields" id="patientName-group">
+                    <div class="form-group">
+                        <label for="patientName" id="patient-name-label"></label>
+                        <input type="text" id="patientName" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="dynamic-fields" id="appointmentDate-group">
+                    <div class="form-group">
+                        <label for="appointmentDate" id="appointment-date-label"></label>
+                        <input type="date" id="appointmentDate">
+                    </div>
+                </div>
+
+                <div class="dynamic-fields" id="appointmentTime-group">
+                    <div class="form-group">
+                        <label for="appointmentTime" id="appointment-time-label"></label>
+                        <select id="appointmentTime"></select>
+                    </div>
+                </div>
+
+                <div class="dynamic-fields" id="doctor-group">
+                    <div class="form-group">
+                        <label for="doctor" id="doctor-label"></label>
+                        <select id="doctor"></select>
+                    </div>
+                </div>
+
+                <button type="button" class="copy-button" id="copy-button" onclick="generateAndCopyMessage()"></button>
+                <div class="success-message" id="successMessage" role="status"></div>
+                <div class="preview-label" id="previewLabel"></div>
+                <pre class="preview" id="messagePreview"></pre>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ── Bite for Dentistry - single clinic, hardcoded from data/clinic.json ──
+        const clinic = {
+            name: "Bite for Dentistry",
+            address: {
+                ku: "هەولێر، شەقامی گوڵان، نەرگز پلازا، نهۆمی سێیەم",
+                ar: "أربيل، شارع كولان، نركز بلازا، الطابق الثالث",
+                en: "Nergiz Plaza, Floor 3, Gulan Street, Erbil, Kurdistan Region, Iraq (near Gulan Mall)"
+            },
+            googleMapLink: "https://maps.app.goo.gl/uHfRPiBUs1ZazxKx5",
+            socials: {
+                facebook: "https://www.facebook.com/bitefordentistry",
+                instagram: "https://www.instagram.com/bite.krd/",
+                tiktok: "https://www.tiktok.com/@bite.krd",
+                website: "https://bite.krd"
+            }
+        };
+
+        // Doctors (order + ids from clinic.json). Native spellings follow the clinic's own captions.
+        const doctors = [
+            { id: "dr-jegr", ku: "د. جێگر کۆیی", ar: "د. جێگر کۆیی", en: "Dr. Jegr Koyi" },
+            { id: "dr-zeen", ku: "د. زین دزەیی", ar: "د. زين دزەيي", en: "Dr. Zeen Dizaye" },
+            { id: "dr-nour", ku: "د. نور فاروق", ar: "د. نور فاروق", en: "Dr. Nour Farouq" },
+            { id: "dr-brwa", ku: "د. بڕوا چاپووک", ar: "د. بروا چاپووک", en: "Dr. Brwa Chapook" },
+            { id: "dr-huda", ku: "د. هودا الأوسي", ar: "د. هدى الأوسي", en: "Dr. Huda Raad Al-Awsi" }
+        ];
+
+        const translations = {
+            ku: {
+                title: "Bite - دروستکەری نامە",
+                subtitle: "نامەی ستاندارد بۆ چارەخوازانی Bite، دروستی بکە و کۆپی بکە",
+                messageTypeLabel: "جۆری نامە هەڵبژێرە",
+                patientNameLabel: "ناوی چارەخواز",
+                appointmentDateLabel: "ڕۆژی مەوعید",
+                appointmentTimeLabel: "کاتی مەوعید",
+                doctorLabel: "پزیشک (ئارەزوومەندانە)",
+                doctorNone: "بەبێ پزیشکی دیاریکراو",
+                copyButton: "دروستکردن و کۆپیکردنی نامە",
+                successMessage: "نامەکە کۆپی کرا، ئامادەیە بۆ ناردن 💙",
+                copyFallback: "کۆپی سەرنەکەوت، دەتوانن نامەکە لە خوارەوە بە دەست کۆپی بکەن",
+                previewLabel: "نامە ئامادەکراوەکە:",
+                selectMessageType: "جۆرێک هەڵبژێرە...",
+                messageTypes: {
+                    postCall: "نامەی دوای پەیوەندی",
+                    appointmentConfirmation: "پشتڕاستکردنەوەی مەوعید",
+                    missedAppointment: "بەدواداچوونی مەوعیدی لەدەستچوو",
+                    feedbackRequest: "داوای ڕا و پێشنیار (ڕۆژی دوای سەردان)"
+                },
+                withLabel: "لەگەڵ:",
+                socials: { facebook: "فەیسبووک", instagram: "ئینستاگرام", tiktok: "تیکتۆک", website: "ماڵپەڕ" },
+                timePeriods: { early: "پاشنیوەڕۆ", late: "ئێوارە" },
+                days: ['یەکشەممە', 'دووشەممە', 'سێشەممە', 'چوارشەممە', 'پێنجشەممە', 'هەینی', 'شەممە']
+            },
+            ar: {
+                title: "Bite - منشئ الرسائل",
+                subtitle: "أنشئ رسائل موحدة لمراجعي Bite وانسخها بنقرة واحدة",
+                messageTypeLabel: "اختر نوع الرسالة",
+                patientNameLabel: "اسم المراجع",
+                appointmentDateLabel: "تاريخ الموعد",
+                appointmentTimeLabel: "وقت الموعد",
+                doctorLabel: "الطبيب (اختياري)",
+                doctorNone: "بدون طبيب محدد",
+                copyButton: "إنشاء ونسخ الرسالة",
+                successMessage: "تم نسخ الرسالة، جاهزة للإرسال 💙",
+                copyFallback: "تعذّر النسخ، يمكنكم نسخ الرسالة يدوياً من الأسفل",
+                previewLabel: "الرسالة الجاهزة:",
+                selectMessageType: "اختر نوعاً...",
+                messageTypes: {
+                    postCall: "رسالة ما بعد المكالمة",
+                    appointmentConfirmation: "تأكيد الموعد",
+                    missedAppointment: "متابعة بعد فوات الموعد",
+                    feedbackRequest: "طلب رأي وملاحظات (بعد الزيارة بيوم)"
+                },
+                withLabel: "مع:",
+                socials: { facebook: "فيسبوك", instagram: "انستغرام", tiktok: "تيك توك", website: "الموقع الإلكتروني" },
+                timePeriods: { early: "عصراً", late: "مساءً" },
+                days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+            },
+            en: {
+                title: "Bite - Message Generator",
+                subtitle: "Standard patient messages. Fill in, copy, send",
+                messageTypeLabel: "Message type",
+                patientNameLabel: "Patient name",
+                appointmentDateLabel: "Appointment date",
+                appointmentTimeLabel: "Appointment time",
+                doctorLabel: "Doctor (optional)",
+                doctorNone: "No specific doctor",
+                copyButton: "Generate & copy message",
+                successMessage: "Message copied, ready to send 💙",
+                copyFallback: "Copying didn't work. You can copy the message below manually",
+                previewLabel: "Your message:",
+                selectMessageType: "Choose a type...",
+                messageTypes: {
+                    postCall: "Post-call thank-you",
+                    appointmentConfirmation: "Appointment confirmation",
+                    missedAppointment: "Missed appointment follow-up",
+                    feedbackRequest: "Feedback request (day after visit)"
+                },
+                withLabel: "With:",
+                socials: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", website: "Website" },
+                timePeriods: { early: "PM", late: "PM" },
+                days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+            }
+        };
+
+        const messageTemplates = {
+            ku: {
+                postCall: `سڵاو بەڕێز،
+
+سوپاس بۆ پەیوەندیکردنتان بە بایت بۆ ددانسازی. هیوادارین توانیبێتمان وەڵامی هەموو پرسیارەکانتان بدەینەوە 💙
+
+ئاسوودەیی و دڵنیایی ئێوە بۆ ئێمە گرنگە. ئەگەر هەر پرسیارێکی دیکەتان هەبوو، خۆشحاڵ دەبین لێرەوە وەڵامتان بدەینەوە.
+
+ناونیشان:
+[Address]
+
+شوێن لەسەر نەخشە:
+[GoogleMapLink]
+
+بۆ ئاگاداربوون لە نوێترین هەواڵەکانمان، دەتوانن لێرەوە لەگەڵمان بن:
+
+[SocialLinks]
+
+لەگەڵ ڕێزەوە،
+تیمی بایت بۆ ددانسازی`,
+                appointmentConfirmation: `بەڕێز [Patient Name]، یادخستنەوەیەکی دۆستانەیە لەلایەن بایت بۆ ددانسازی 💙
+
+ئەم نامەیە بۆ پشتڕاستکردنەوەی کاتی سەردانەکەتانە:
+
+ڕۆژ: [AppointmentDate]
+کات: [AppointmentTime][DoctorLine]
+
+تکایە ١٥ خولەک زووتر ئامادەبن تا بتوانین بەبێ پەلە پێشوازیتان لێ بکەین.
+
+ناونیشان:
+[Address]
+
+نەخشە:
+[GoogleMapLink]
+
+ئەگەر پێویستتان بە گۆڕینی کاتەکە بوو، تەنها لێرە وەڵام بدەنەوە و پێکەوە کاتێکی تر دادەنێین.
+
+لەگەڵ ڕێزەوە،
+تیمی بایت بۆ ددانسازی`,
+                missedAppointment: `بەڕێز [Patient Name]،
+
+ئەمڕۆ لە کلینیک چاوەڕێتان بووین بۆ کاتەکەتان لە [AppointmentTime]، هیوادارین هەموو شتێک باش بێت 💙
+
+ژیان وایە، هەموومان سەرقاڵ دەبین، هیچ نیگەران مەبن.
+
+هەر کاتێک ئامادە بوون، خۆشحاڵ دەبین کاتێکی نوێی گونجاو بەپێی خشتەی کارەکانتان بۆ دابنێین. تەنها وەڵامی ئەم نامەیە بدەنەوە یان پەیوەندیمان پێوە بکەن.
+
+لەگەڵ ڕێزەوە،
+تیمی بایت بۆ ددانسازی`,
+                feedbackRequest: `بەڕێز [Patient Name]، سڵاو 💙
+
+سوپاس بۆ سەردانەکەتان دوێنێ، خۆشحاڵ بووین کە لە خزمەتتاندا بووین.
+
+پرسیارێکی بچووکمان هەیە: ئەزموونتان لەگەڵ ئێمە چۆن بوو؟ بۆچوونی ڕاستگۆیانەی ئێوە یارمەتیدەرمانە بۆ ئەوەی باشتر خزمەتی هەموو بەڕێزێک بکەین. دەتوانن ڕاستەوخۆ وەڵامی ئەم نامەیە بدەنەوە.
+
+ئەگەر خولەکێکتان هەبێت بۆ ئەوەی لە چەند وشەیەکدا بۆمانی بنووسن، ئەم فۆرمە کورتە یارمەتیدەرە بۆ ئەوەی بەردەوام لە باشتربووندا بین:
+https://forms.gle/7AeCG5r5LWYJbLABA
+
+هاوکاریتان زۆر بەنرخە لای ئێمە.
+
+لەگەڵ ڕێزەوە،
+تیمی بایت بۆ ددانسازی`,
+            },
+            ar: {
+                postCall: `مرحباً بكم،
+
+شكراً جزيلاً لتواصلكم مع Bite for Dentistry. نأمل أن نكون قد أجبنا على جميع استفساراتكم 💙
+
+راحتكم واطمئنانكم أهم ما لدينا. إذا كان لديكم أي سؤال آخر، لا تترددوا في التواصل معنا مرة أخرى.
+
+العنوان:
+[Address]
+
+الموقع على الخريطة:
+[GoogleMapLink]
+
+لمتابعة آخر أخبارنا، يمكنكم متابعتنا هنا:
+
+[SocialLinks]
+
+مع خالص تحياتنا،
+فريق Bite`,
+                appointmentConfirmation: `عزيزي/عزيزتي [Patient Name]، تذكير ودّي من Bite for Dentistry 💙
+
+هذه الرسالة لتأكيد تفاصيل موعدكم:
+
+اليوم: [AppointmentDate]
+الساعة: [AppointmentTime][DoctorLine]
+
+يرجى الحضور قبل ١٥ دقيقة من موعدكم حتى نستقبلكم دون أي استعجال.
+
+العنوان:
+[Address]
+
+الخريطة:
+[GoogleMapLink]
+
+إذا احتجتم إلى تغيير الوقت، يكفي أن تردوا على هذه الرسالة ونرتّبه معكم.
+
+مع خالص تحياتنا،
+فريق Bite`,
+                missedAppointment: `عزيزي/عزيزتي [Patient Name]،
+
+افتقدناكم اليوم في العيادة لموعدكم الساعة [AppointmentTime]، ونأمل أن يكون كل شيء على ما يرام 💙
+
+الحياة تزدحم أحياناً، ولا مشكلة في ذلك أبداً.
+
+متى ما كنتم مستعدين، يسعدنا أن نجد لكم موعداً جديداً يناسب جدولكم. يكفي أن تردوا على هذه الرسالة أو تتصلوا بنفس الرقم.
+
+مع خالص تحياتنا،
+فريق Bite`,
+                feedbackRequest: `عزيزي/عزيزتي [Patient Name]، مرحباً 💙
+
+شكراً لثقتكم بـ Bite for Dentistry ولزيارتكم يوم أمس. نأمل أن تكون تجربتكم مريحة ومطمئنة.
+
+يهمنا كثيراً أن نعرف: كيف كانت تجربتكم؟ إذا كان لديكم أي ملاحظة أو اقتراح، يسعدنا سماعه. يمكنكم الرد على هذه الرسالة مباشرة.
+
+لو تكرمتم بدقيقة من وقتكم، يسعدنا أن تشاركونا رأيكم عبر هذا النموذج القصير حتى نعرف كيف نطوّر خدمتنا لكم:
+https://forms.gle/7AeCG5r5LWYJbLABA
+
+نقدّر تعاونكم كثيراً.
+
+مع خالص تحياتنا،
+فريق Bite`,
+            },
+            en: {
+                postCall: `Hello,
+
+Thank you for calling Bite for Dentistry. We hope we were able to answer all your questions 💙
+
+Your comfort and peace of mind matter to us. If anything else comes to mind, you are always welcome to message us here.
+
+Address:
+[Address]
+
+Location on the map:
+[GoogleMapLink]
+
+To stay up to date with us, you can follow us here:
+
+[SocialLinks]
+
+Warm regards,
+The Bite Team`,
+                appointmentConfirmation: `Dear [Patient Name], a friendly reminder from Bite for Dentistry 💙
+
+This message is to confirm your appointment:
+
+Day: [AppointmentDate]
+Time: [AppointmentTime][DoctorLine]
+
+Please arrive 15 minutes early so we can welcome you without any rush.
+
+Address:
+[Address]
+
+Map:
+[GoogleMapLink]
+
+If you need to change the time, just reply here and we'll arrange it together.
+
+Warm regards,
+The Bite Team`,
+                missedAppointment: `Dear [Patient Name],
+
+We missed you at the clinic today for your [AppointmentTime] appointment, and we hope everything is okay 💙
+
+Life gets busy. It's completely fine.
+
+Whenever you're ready, we would be glad to find you a new time that fits your schedule. Just reply to this message or call us on the same number.
+
+Warm regards,
+The Bite Team`,
+                feedbackRequest: `Dear [Patient Name],
+
+Thank you for visiting us yesterday. It was a pleasure to take care of you 💙
+
+One small question: how was your experience with us? Your honest words help us take better care of every patient, and you can simply reply to this message.
+
+If you have a minute to share it in a few words, this short form helps us keep improving:
+https://forms.gle/7AeCG5r5LWYJbLABA
+
+We truly appreciate your help.
+
+Warm regards,
+The Bite Team`,
+            }
+        };
+
+        let currentLanguage = 'ku';
+
+        const dom = {
+            html: document.documentElement,
+            headerTitle: document.getElementById('header-title'),
+            headerSubtitle: document.getElementById('header-subtitle'),
+            kuBtn: document.getElementById('ku-btn'),
+            arBtn: document.getElementById('ar-btn'),
+            enBtn: document.getElementById('en-btn'),
+            messageTypeSelect: document.getElementById('messageType'),
+            messageTypeLabel: document.getElementById('message-type-label'),
+            patientNameGroup: document.getElementById('patientName-group'),
+            patientNameLabel: document.getElementById('patient-name-label'),
+            patientNameInput: document.getElementById('patientName'),
+            appointmentDateGroup: document.getElementById('appointmentDate-group'),
+            appointmentDateLabel: document.getElementById('appointment-date-label'),
+            appointmentDateInput: document.getElementById('appointmentDate'),
+            appointmentTimeGroup: document.getElementById('appointmentTime-group'),
+            appointmentTimeLabel: document.getElementById('appointment-time-label'),
+            appointmentTimeInput: document.getElementById('appointmentTime'),
+            doctorGroup: document.getElementById('doctor-group'),
+            doctorLabel: document.getElementById('doctor-label'),
+            doctorSelect: document.getElementById('doctor'),
+            copyButton: document.getElementById('copy-button'),
+            successMessage: document.getElementById('successMessage'),
+            previewLabel: document.getElementById('previewLabel'),
+            messagePreview: document.getElementById('messagePreview'),
+            messageForm: document.getElementById('messageForm')
+        };
+
+        // Eastern Arabic-Indic digits for ku/ar output (matches the clinic's own style: ١٥ خولەک, ٣:٠٠).
+        function localizeDigits(str) {
+            if (currentLanguage === 'en') return str;
+            const eastern = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+            return String(str).replace(/[0-9]/g, d => eastern[d]);
+        }
+
+        function fill(template, token, value) {
+            return template.split(token).join(value);
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            const t = translations[lang];
+
+            dom.html.lang = lang;
+            dom.html.dir = (lang === 'en') ? 'ltr' : 'rtl';
+
+            dom.kuBtn.classList.toggle('active', lang === 'ku');
+            dom.arBtn.classList.toggle('active', lang === 'ar');
+            dom.enBtn.classList.toggle('active', lang === 'en');
+
+            document.title = t.title;
+            dom.headerTitle.textContent = t.title;
+            dom.headerSubtitle.textContent = t.subtitle;
+            dom.messageTypeLabel.textContent = t.messageTypeLabel;
+            dom.patientNameLabel.textContent = t.patientNameLabel;
+            dom.appointmentDateLabel.textContent = t.appointmentDateLabel;
+            dom.appointmentTimeLabel.textContent = t.appointmentTimeLabel;
+            dom.doctorLabel.textContent = t.doctorLabel;
+            dom.copyButton.textContent = t.copyButton;
+            dom.previewLabel.textContent = t.previewLabel;
+
+            populateMessageTypes();
+            populateTimeOptions();
+            populateDoctors();
+            updateFormVisibility();
+
+            // Hide any previously generated output so languages never mix.
+            dom.successMessage.style.display = 'none';
+            dom.previewLabel.style.display = 'none';
+            dom.messagePreview.style.display = 'none';
+        }
+
+        function populateMessageTypes() {
+            const t = translations[currentLanguage];
+            const previous = dom.messageTypeSelect.value;
+            dom.messageTypeSelect.innerHTML = `<option value="">${t.selectMessageType}</option>`;
+            for (const key in t.messageTypes) {
+                dom.messageTypeSelect.innerHTML += `<option value="${key}">${t.messageTypes[key]}</option>`;
+            }
+            if (previous && t.messageTypes[previous]) dom.messageTypeSelect.value = previous;
+        }
+
+        // Appointment slots: 3:00 PM to 8:00 PM, 30-minute steps.
+        function populateTimeOptions() {
+            const t = translations[currentLanguage].timePeriods;
+            const previousIndex = dom.appointmentTimeInput.selectedIndex;
+            dom.appointmentTimeInput.innerHTML = '';
+            for (let hour = 15; hour <= 20; hour++) {
+                for (const minute of ['00', '30']) {
+                    if (hour === 20 && minute === '30') continue; // last slot is 8:00 PM
+                    const display = `${hour - 12}:${minute}`;
+                    const period = (hour < 18) ? t.early : t.late;
+                    const label = `${localizeDigits(display)} ${period}`;
+                    dom.appointmentTimeInput.innerHTML += `<option value="${label}">${label}</option>`;
+                }
+            }
+            if (previousIndex > -1 && previousIndex < dom.appointmentTimeInput.options.length) {
+                dom.appointmentTimeInput.selectedIndex = previousIndex;
+            }
+        }
+
+        function populateDoctors() {
+            const t = translations[currentLanguage];
+            const previous = dom.doctorSelect.value;
+            dom.doctorSelect.innerHTML = `<option value="">${t.doctorNone}</option>`;
+            doctors.forEach(d => {
+                dom.doctorSelect.innerHTML += `<option value="${d.id}">${d[currentLanguage]}</option>`;
+            });
+            if (previous && doctors.some(d => d.id === previous)) dom.doctorSelect.value = previous;
+        }
+
+        function updateFormVisibility() {
+            const messageType = dom.messageTypeSelect.value;
+            const show = (el, required = false) => {
+                el.style.display = 'block';
+                el.querySelector('input, select').required = required;
+            };
+            const hide = (el) => {
+                el.style.display = 'none';
+                el.querySelector('input, select').required = false;
+            };
+
+            hide(dom.patientNameGroup);
+            hide(dom.appointmentDateGroup);
+            hide(dom.appointmentTimeGroup);
+            hide(dom.doctorGroup);
+
+            if (messageType === 'appointmentConfirmation') {
+                show(dom.patientNameGroup, true);
+                show(dom.appointmentDateGroup, true);
+                show(dom.appointmentTimeGroup, true);
+                show(dom.doctorGroup, false); // optional
+            } else if (messageType === 'missedAppointment') {
+                show(dom.patientNameGroup, true);
+                show(dom.appointmentTimeGroup, true);
+            } else if (messageType === 'feedbackRequest') {
+                show(dom.patientNameGroup, true);
+            }
+            // postCall: no extra fields
+        }
+
+        function formatAppointmentDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString + 'T00:00:00Z');
+            const days = translations[currentLanguage].days;
+            const dayName = days[date.getUTCDay()];
+            return `${localizeDigits(dateString)} (${dayName})`;
+        }
+
+        function generateSocialLinks() {
+            const t = translations[currentLanguage].socials;
+            const links = [];
+            if (clinic.socials.facebook) links.push(`${t.facebook}:\n${clinic.socials.facebook}`);
+            if (clinic.socials.instagram) links.push(`${t.instagram}:\n${clinic.socials.instagram}`);
+            if (clinic.socials.tiktok) links.push(`${t.tiktok}:\n${clinic.socials.tiktok}`);
+            if (clinic.socials.website) links.push(`${t.website}:\n${clinic.socials.website}`);
+            return links.join('\n\n');
+        }
+
+        function buildMessage() {
+            const messageType = dom.messageTypeSelect.value;
+            const t = translations[currentLanguage];
+            let template = messageTemplates[currentLanguage][messageType];
+
+            template = fill(template, '[Address]', clinic.address[currentLanguage]);
+            template = fill(template, '[GoogleMapLink]', clinic.googleMapLink);
+
+            if (messageType === 'postCall') {
+                template = fill(template, '[SocialLinks]', generateSocialLinks());
+            }
+
+            if (messageType !== 'postCall') {
+                template = fill(template, '[Patient Name]', dom.patientNameInput.value.trim());
+            }
+
+            if (messageType === 'appointmentConfirmation') {
+                template = fill(template, '[AppointmentDate]', formatAppointmentDate(dom.appointmentDateInput.value));
+                template = fill(template, '[AppointmentTime]', dom.appointmentTimeInput.value);
+                const doctorId = dom.doctorSelect.value;
+                let doctorLine = '';
+                if (doctorId) {
+                    const doctor = doctors.find(d => d.id === doctorId);
+                    doctorLine = `\n${t.withLabel} ${doctor[currentLanguage]}`;
+                }
+                template = fill(template, '[DoctorLine]', doctorLine);
+            }
+
+            if (messageType === 'missedAppointment') {
+                template = fill(template, '[AppointmentTime]', dom.appointmentTimeInput.value);
+            }
+
+            return template;
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve, reject) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy') ? resolve() : reject(new Error('copy failed'));
+                } catch (e) {
+                    reject(e);
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            });
+        }
+
+        function showResult(message, noticeText) {
+            dom.successMessage.textContent = noticeText;
+            dom.successMessage.style.display = 'block';
+            dom.previewLabel.style.display = 'block';
+            dom.messagePreview.textContent = message;
+            dom.messagePreview.style.display = 'block';
+            setTimeout(() => { dom.successMessage.style.display = 'none'; }, 3000);
+        }
+
+        function generateAndCopyMessage() {
+            if (!dom.messageForm.checkValidity()) {
+                dom.messageForm.reportValidity();
+                return;
+            }
+            const t = translations[currentLanguage];
+            const message = buildMessage();
+            copyText(message)
+                .then(() => showResult(message, t.successMessage))
+                .catch(() => showResult(message, t.copyFallback));
+        }
+
+        dom.messageTypeSelect.addEventListener('change', updateFormVisibility);
+
+        window.onload = () => {
+            changeLanguage('ku'); // Reception default: Kurdish
+            dom.appointmentDateInput.valueAsDate = new Date();
+        };
+    </script>
+</body>
+</html>
